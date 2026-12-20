@@ -9,23 +9,23 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [x] Product has a distinct, memorable name (working name: **TokenTrim**)
 - [x] No login required; email is asked **only after** results are shown (architectural foundation)
 - [~] Landing page (`/`): Phase 2 foundation shell built; full copy/sections arrive in Phase 5
-- [ ] Workload input form supports **multiple workload lines** (add/remove/duplicate lines)
-- [ ] Supports **at least 6 providers**: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and ≥1 hosted open-weight provider (e.g., Llama on Groq or Together)
-- [ ] Each provider includes **flagship**, **mid-tier**, and **smallest** model (≥18 models total)
-- [ ] Each workload line collects:
-  - [ ] Current provider and model
-  - [ ] Requests per month
-  - [ ] Average input tokens per request
-  - [ ] Average output tokens per request
-  - [ ] Task type (`chat`, `classification/extraction`, `summarisation`, `code generation`, `RAG/Q&A`, `agentic/multi-step`)
-  - [ ] Quality requirement (`must stay frontier`, `good enough is fine`, `cheapest that works`)
-  - [ ] Repeated input prefix % (system prompt / shared context for caching math)
-  - [ ] Batch-eligible traffic % (requests that can wait up to 24 hours)
-- [ ] Form state persists across page reloads (`localStorage`)
-- [ ] Plain-English intake textarea with example placeholder
-- [ ] Review & edit extracted workload fields **before** cost calculation
-- [ ] Clearly badge/mark which values were **inferred** by AI vs. stated by user
-- [ ] Clear fallback message and usable manual form when AI fails, times out, or is disabled
+- [x] Workload input form supports **multiple workload lines** (add/remove/duplicate lines)
+- [x] Supports **at least 6 providers**: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and ≥1 hosted open-weight provider (Meta Llama via Together AI)
+- [x] Each provider includes **flagship**, **mid-tier**, and **smallest** model (18 verified models total)
+- [x] Each workload line collects:
+  - [x] Current provider and model
+  - [x] Requests per month
+  - [x] Average input tokens per request
+  - [x] Average output tokens per request
+  - [x] Task type (`chat`, `classification/extraction`, `summarisation`, `code generation`, `RAG/Q&A`, `agentic/multi-step`)
+  - [x] Quality requirement (`must stay frontier`, `good enough is fine`, `cheapest that works`)
+  - [x] Repeated input prefix % (system prompt / shared context for caching math)
+  - [x] Batch-eligible traffic % (requests that can wait up to 24 hours)
+- [x] Form state persists across page reloads (`localStorage`)
+- [x] Plain-English intake textarea with example placeholder
+- [x] Review & edit extracted workload fields **before** cost calculation
+- [x] Clearly badge/mark which values were **inferred** by AI vs. stated by user
+- [x] Clear fallback message and usable manual form when AI fails, times out, or is disabled
 - [ ] Results dashboard displays:
   - [ ] Big, clear headline numbers: current monthly spend, optimized monthly spend, monthly savings, annual savings
   - [ ] Per-line breakdown: current model & cost → recommended change → savings + 1-sentence reason
@@ -42,8 +42,8 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
   - [ ] Best Practices ≥ 90
 
 ## 2. Mandatory Backend
-- [ ] Next.js Route Handlers with server-side validation (Zod) and typed responses
-- [ ] `POST /api/intake` — server-side plain-English parsing with Gemini API
+- [~] Next.js Route Handlers with server-side validation (Zod) and typed responses (`POST /api/intake` complete; remaining routes in Phases 4–6)
+- [x] `POST /api/intake` — server-side plain-English parsing with Gemini API
 - [ ] `POST /api/analyze` — deterministic cost calculation endpoint (optional preview or paired with report creation)
 - [ ] `POST /api/reports` — create/save report + lead capture (PostgreSQL + Resend email)
 - [ ] `GET /api/reports/[slug]` — public report payload **with email & company name stripped**
@@ -54,15 +54,15 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [ ] Graceful error handling across all routes (no leaked stack traces or secrets)
 
 ## 3. AI Functionality (Strict Scope)
-- [ ] Google Gemini API called **only** on the server
-- [ ] Used **only** for plain-English workload intake (never for cost math or recommendations)
-- [ ] Structured JSON output requested from Gemini (`responseMimeType: 'application/json'` + schema)
-- [ ] Output validated with Zod schema in code
-- [ ] Marks inferred fields explicitly
-- [ ] Handles timeout, invalid JSON, schema failure, rate limit, and daily cap hit gracefully
-- [ ] Tool remains 100% functional if AI is turned off / `GEMINI_API_KEY` is absent or capped
-- [ ] Hard daily spend cap enforced (**max $5/day** on LLM key) — documented behavior when hit
-- [ ] Full prompt(s), output schema, rationale, and failed attempts documented in `PROMPTS.md`
+- [x] Google Gemini API called **only** on the server
+- [x] Used **only** for plain-English workload intake (never for cost math or recommendations)
+- [x] Structured JSON output requested from Gemini (`responseMimeType: 'application/json'` + `responseJsonSchema`)
+- [x] Output validated with Zod schema in code
+- [x] Marks inferred fields explicitly
+- [x] Handles timeout, invalid JSON, schema failure, rate limit, and daily cap hit gracefully
+- [x] Tool remains 100% functional if AI is turned off / `GEMINI_API_KEY` is absent or capped
+- [x] Hard daily spend cap enforced (**max $5/day** on LLM key) — documented behavior when hit
+- [~] Full prompt(s), output schema, rationale, and failed attempts documented in `PROMPTS.md` (v1.0 documented; live Gemini test iteration pending key)
 
 ## 4. Cost Calculations (Deterministic Engine)
 - [ ] Pricing data stored separately from calculation logic (`src/lib/pricing/`)
@@ -83,8 +83,8 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [ ] Stores leads (email, optional company, role, monthly spend band, linked report, consent/intent)
 - [ ] Stores daily AI usage / estimated spend tracker (or Redis atomic counter + DB audit log)
 - [x] Public report queries strip `email` and `companyName` completely (`src/lib/db/report-queries.ts` explicit `select` allowlist — integration test added in Phase 6)
-- [ ] IP-based rate limiting via Upstash Redis on **both** `/api/intake` and lead capture (`/api/reports`, `/api/alerts`)
-- [ ] Maximum input length enforced client-side and server-side
+- [~] IP-based rate limiting via Upstash Redis on **both** `/api/intake` and lead capture (`/api/reports`, `/api/alerts`) (`/api/intake` complete; lead capture/alerts in Phase 6)
+- [x] Maximum input length enforced client-side and server-side
 - [x] No secrets, API keys, or credentials committed to repo or exposed in client bundle (verified via Phase 2 scan)
 - [x] `.env.example` documents all required variables without real values
 - [x] `.gitignore` excludes `.env`, `.env.local`, build artifacts, `node_modules`
@@ -95,7 +95,7 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [ ] **Minimum 8 automated tests** total:
   - [ ] ≥5 cost-engine tests
   - [ ] ≥1 test proving optimization levers are NOT double-counted
-  - [ ] ≥2 AI intake output validation tests (Zod schema + fallback/edge cases)
+  - [x] ≥2 AI intake output validation tests (Zod schema + normalization + cap/rate-limit tests — 10 tests passing)
 - [ ] `.github/workflows/ci.yml` runs lint, type-check, and tests on every push to `main` (green check on latest commit)
 - [x] Working production build (`npm run build`)
 - [ ] Deployed live URL (Vercel) reachable publicly
@@ -113,7 +113,7 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [ ] `TESTS.md` (every automated test: file name, coverage, how to run)
 - [ ] `PRICING_SOURCES.md` (exact format per provider, official URLs, `checked YYYY-MM-DD`)
 - [ ] `MODEL_TIERS.md` (quality tiers per task type, benchmark/doc sources, judgment notes)
-- [ ] `PROMPTS.md` (full prompts, output schema, rationale, what failed)
+- [~] `PROMPTS.md` (full prompts, output schema, rationale complete; live Gemini edge-case log pending real key test)
 - [ ] `.github/workflows/ci.yml`
 
 ## 8. Entrepreneurial Deliverables (25/100 rubric points — exact filenames & word counts)
