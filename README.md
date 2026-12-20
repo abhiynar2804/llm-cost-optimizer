@@ -5,7 +5,7 @@
 - **Live Deployment:** `[TBD — Vercel deployment URL]`
 - **Demo Video:** `[TBD — Demo video link]`
 
-> **Status:** Phase 1 complete (architecture & planning). Application implementation begins in Phase 2.
+> **Status:** Phase 2 in progress (Next.js foundation, UI design system, Prisma schema, shared types & Zod validation). Feature development begins in Phase 3.
 
 ---
 
@@ -32,16 +32,16 @@ TokenTrim answers one question honestly: **how much can you actually save withou
 
 | Layer | Technology |
 | :--- | :--- |
-| Framework | Next.js (App Router), TypeScript (`strict: true`) |
-| Styling & UI | Tailwind CSS, shadcn/ui, Lucide React |
-| Forms & Validation | React Hook Form, Zod |
-| Charts | Recharts |
+| Framework | Next.js 16 (App Router), React 19, TypeScript (`strict: true`) |
+| Styling & UI | Tailwind CSS v4, shadcn/ui conventions (Radix Slot + CVA), Lucide React |
+| Forms & Validation | Zod v4 (React Hook Form added in Phase 3) |
+| Charts | Recharts (added in Phase 5) |
 | Backend | Next.js Route Handlers (server-side business logic) |
-| Database & ORM | PostgreSQL (Neon), Prisma ORM |
-| AI Integration | Google Gemini API (server-side only, structured JSON) |
-| Email | Resend |
-| Rate Limiting & Spend Cap | Upstash Redis |
-| Testing | Vitest |
+| Database & ORM | PostgreSQL (Neon), Prisma ORM v6 |
+| AI Integration | Google Gemini API (server-side only, structured JSON — Phase 3) |
+| Email | Resend (Phase 6) |
+| Rate Limiting & Spend Cap | Upstash Redis (Phase 3 / 6) |
+| Testing | Vitest v5 |
 | CI/CD & Hosting | GitHub Actions, Vercel |
 
 ---
@@ -137,7 +137,7 @@ llm-cost-optimizer/
 
 ## Quick Start (Local Installation)
 
-> *Note: Application `package.json` and Prisma schema are created in Phase 2.*
+> *Note: Application scaffold (`package.json`, `prisma/schema.prisma`, UI foundation, shared types, and Zod schemas) is set up in Phase 2. Feature routes arrive in Phases 3–6.*
 
 ```bash
 git clone https://github.com/<your-username>/llm-cost-optimizer.git
@@ -190,8 +190,16 @@ Open `http://localhost:3000` in your browser.
 
 ```bash
 npm run lint
-npx tsc --noEmit
-npx vitest run
+npm run typecheck
+npm run test
+```
+
+Prisma commands:
+
+```bash
+npm run prisma:validate
+npm run prisma:generate
+npm run prisma:migrate:dev
 ```
 
 ---

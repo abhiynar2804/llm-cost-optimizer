@@ -1,0 +1,104 @@
+// ==============================================================================
+// TokenTrim (Meterline LLM Cost Optimizer) — Prisma Schema
+// Matches plan/DATABASE_DESIGN.md (Neon PostgreSQL).
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// Public shareable report snapshot. Contains ZERO PII (no email or company name).
+model Report {
+  id                           String         @id @default(cuid())
+  slug                         String         @unique
+  pricingVersion               String         // e.g. "2026-12-20"
+  currentMonthlyUsd            Float
+  optimizedMonthlyUsd          Float
+  monthlySavingsUsd            Float
+  annualSavingsUsd             Float
+  committedCapacitySavingsUsd  Float
+  leverBreakdownJson           Json           // downgrade, routing, caching, batch totals
+  resultsSnapshotJson          Json           // per-line breakdown + top-3 alternatives
+  isEfficient                  Boolean        @default(false) // true when savings < $50/mo
+  createdAt                    DateTime       @default(now())
+  updatedAt                    DateTime       @updatedAt
+
+  workloads                    WorkloadLine[]
+  leads                        Lead[]
+
+  @@index([createdAt])
+}
+
+/// Individual workload entry saved as part of a Report snapshot.
+model WorkloadLine {
+  id                 String   @id @default(cuid())
+  reportId           String
+  name               String   @default("")
+  provider           String
+  modelId            String
+  requestsPerMonth   Int
+  avgInputTokens     Int
+  avgOutputTokens    Int
+  taskType           String
+  qualityRequirement String
+  repeatedPrefixPct  Float
+  batchEligiblePct   Float
+  wasAiInferred      Boolean  @default(false)
+  sortOrder          Int      @default(0)
+
+  report             Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+}
+
+/// Private lead record. NEVER exposed through public report routes or Server Component props.
+model Lead {
+  id               String       @id @default(cuid())
+  reportId         String?
+  email            String
+  companyName      String?      // Strictly private — stripped from all public payloads
+  role             String?
+  monthlySpendBand String?
+  intent           String       @default("save_report") // save_report | meterline_call | price_alert
+  emailSent        Boolean      @default(false)
+  emailSentAt      DateTime?
+  createdAt        DateTime     @default(now())
+
+  report           Report?      @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  priceAlerts      PriceAlert[]
+
+  @@index([email])
+  @@index([reportId])
+  @@index([createdAt])
+}
+
+/// Optional price-drop alert subscription (used on efficient <$50/mo stacks).
+model PriceAlert {
+  id                String   @id @default(cuid())
+  leadId            String
+  trackedModelsJson Json     // array of canonical "provider:modelId" strings
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  lead              Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([active])
+}
+
+/// Daily AI intake usage audit log complementing Upstash Redis atomic spend guard ($5/day max).
+model AiUsageDaily {
+  id                    String   @id @default(cuid())
+  dateKey               String   @unique // YYYY-MM-DD (UTC)
+  requestCount          Int      @default(0)
+  estimatedInputTokens  Int      @default(0)
+  estimatedOutputTokens Int      @default(0)
+  estimatedCostUsd      Float    @default(0)
+  updatedAt             DateTime @updatedAt
+}

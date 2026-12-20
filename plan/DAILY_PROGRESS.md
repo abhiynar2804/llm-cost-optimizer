@@ -18,3 +18,23 @@
   - `gh` CLI is not currently installed on this machine; remote GitHub repo creation requires `gh` (installed + authenticated) or manual repo creation by user.
 - **Next Steps:**
   - Install/authenticate `gh` (or connect manually created remote URL), commit Phase 1 foundation, push `main` and `develop`, then start Phase 2 on `feature/project-foundation`.
+
+---
+
+## Day 2 — 2026-12-20 (Phase 2: Project Foundation)
+- **Completed:**
+  - Branched `feature/project-foundation` from `develop` (note: remote `origin` now connected to `https://github.com/abhiynar2804/Credex.git`).
+  - Scaffolded Next.js 16 (App Router, Turbopack), React 19, TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`), Tailwind CSS v4, ESLint 9 flat config, and Vitest 5.
+  - Built TokenTrim B2B SaaS visual foundation: `globals.css` design tokens, `Inter` + `JetBrains Mono` typography, UI primitives (`Button`, `Input`, `Card`, `Badge`), layout components (`Navbar` with mobile menu, `Footer`, `PageContainer`), clean foundation `/` page, `/analyzer` placeholder, and `not-found.tsx`.
+  - Created `prisma/schema.prisma` (Prisma v6) matching `plan/DATABASE_DESIGN.md` (`Report`, `WorkloadLine`, `Lead`, `PriceAlert`, `AiUsageDaily`); validated schema and generated Prisma Client (`v6.19.3`).
+  - Implemented `src/lib/db/prisma.ts` singleton and `src/lib/db/report-queries.ts` explicit `select` allowlist (structurally stripping all PII).
+  - Created `src/config/app.ts`, shared TypeScript interfaces (`src/types/*`), and Zod v4 validation schemas (`src/lib/validation/*`).
+  - Verified: `prisma validate`, `prisma generate`, `npm run typecheck`, `npm run lint`, `npm run build`, dev server HTTP 200 smoke test (`/` and `/analyzer`), and secret scan (clean).
+- **Pending:**
+  - Neon PostgreSQL credentials (`DATABASE_URL`, `DIRECT_URL`) to run the first live migration (`npm run prisma:migrate:dev`).
+  - Confirm GitHub repository name (`Credex` vs. `llm-cost-optimizer`).
+  - Approval to proceed to Phase 3 (`feature/workload-input` & `feature/ai-intake`).
+- **Blockers:**
+  - No `.env` / Neon DB credentials present yet (expected at this stage; schema & client are fully validated and ready).
+- **Next Steps:**
+  - Review Phase 2 foundation on `feature/project-foundation`, merge into `develop` when approved, and begin Phase 3.

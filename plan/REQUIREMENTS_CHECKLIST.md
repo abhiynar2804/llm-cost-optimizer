@@ -6,9 +6,9 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 ---
 
 ## 1. Mandatory Frontend
-- [ ] Product has a distinct, memorable name (working name: **TokenTrim**)
-- [ ] No login required; email is asked **only after** results are shown
-- [ ] Landing page (`/`): cold-visitor friendly, clear value proposition, primary CTA to analyzer
+- [x] Product has a distinct, memorable name (working name: **TokenTrim**)
+- [x] No login required; email is asked **only after** results are shown (architectural foundation)
+- [~] Landing page (`/`): Phase 2 foundation shell built; full copy/sections arrive in Phase 5
 - [ ] Workload input form supports **multiple workload lines** (add/remove/duplicate lines)
 - [ ] Supports **at least 6 providers**: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and ≥1 hosted open-weight provider (e.g., Llama on Groq or Together)
 - [ ] Each provider includes **flagship**, **mid-tier**, and **smallest** model (≥18 models total)
@@ -34,8 +34,8 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
   - [ ] Conditional banner for **savings > $1,000/month**: prominently surface Meterline call/capacity CTA
   - [ ] Conditional state for **savings < $50/month** or already efficient: honest message (no invented savings) + "tell me when prices drop for my stack" signup
 - [ ] Shareable report page (`/report/[slug]`): clean public view, copy-link / share controls
-- [ ] Built without website builders or prebuilt dashboard templates (custom UI with Tailwind + shadcn/ui + Lucide + Recharts)
-- [ ] Responsive mobile + desktop layouts
+- [~] Built without website builders or prebuilt dashboard templates (custom UI with Tailwind v4 + shadcn/ui conventions + Lucide foundation ready)
+- [~] Responsive mobile + desktop layouts (header, footer, page shell verified)
 - [ ] Lighthouse mobile scores on deployed URL:
   - [ ] Performance ≥ 85
   - [ ] Accessibility ≥ 90
@@ -78,31 +78,31 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [ ] Quality tiers backed by public benchmarks/leaderboards/provider docs in `MODEL_TIERS.md`
 
 ## 5. Database and Security
-- [ ] Neon PostgreSQL + Prisma ORM with relational schema & migrations
+- [~] Neon PostgreSQL + Prisma ORM with relational schema & migrations (`schema.prisma` validated + client generated; live DB connection & first migration pending Neon credentials)
 - [ ] Stores reports (public slug, workloads snapshot, cost summary snapshot, pricing version date)
 - [ ] Stores leads (email, optional company, role, monthly spend band, linked report, consent/intent)
 - [ ] Stores daily AI usage / estimated spend tracker (or Redis atomic counter + DB audit log)
-- [ ] Public report queries strip `email` and `companyName` completely
+- [x] Public report queries strip `email` and `companyName` completely (`src/lib/db/report-queries.ts` explicit `select` allowlist — integration test added in Phase 6)
 - [ ] IP-based rate limiting via Upstash Redis on **both** `/api/intake` and lead capture (`/api/reports`, `/api/alerts`)
 - [ ] Maximum input length enforced client-side and server-side
-- [ ] No secrets, API keys, or credentials committed to repo or exposed in client bundle
-- [ ] `.env.example` documents all required variables without real values
-- [ ] `.gitignore` excludes `.env`, `.env.local`, build artifacts, `node_modules`
+- [x] No secrets, API keys, or credentials committed to repo or exposed in client bundle (verified via Phase 2 scan)
+- [x] `.env.example` documents all required variables without real values
+- [x] `.gitignore` excludes `.env`, `.env.local`, build artifacts, `node_modules`
 
 ## 6. Engineering and Testing
-- [ ] TypeScript strict mode enabled (`"strict": true`)
-- [ ] ESLint + TypeScript check + Vitest all pass
+- [x] TypeScript strict mode enabled (`"strict": true`)
+- [~] ESLint + TypeScript check + Vitest all pass (ESLint & `tsc --noEmit` passing; Vitest configured, tests written in Phases 3–6)
 - [ ] **Minimum 8 automated tests** total:
   - [ ] ≥5 cost-engine tests
   - [ ] ≥1 test proving optimization levers are NOT double-counted
   - [ ] ≥2 AI intake output validation tests (Zod schema + fallback/edge cases)
 - [ ] `.github/workflows/ci.yml` runs lint, type-check, and tests on every push to `main` (green check on latest commit)
-- [ ] Working production build (`npm run build`)
+- [x] Working production build (`npm run build`)
 - [ ] Deployed live URL (Vercel) reachable publicly
 - [ ] Git hygiene:
-  - [ ] Public GitHub repo named `llm-cost-optimizer`
-  - [ ] Branches: `main`, `develop`, `feature/*`
-  - [ ] Conventional Commits with meaningful messages
+  - [~] Public GitHub repo named `llm-cost-optimizer` (remote currently points to `https://github.com/abhiynar2804/Credex.git` — rename on GitHub or confirm if intentional)
+  - [x] Branches: `main`, `develop`, `feature/*` (`feature/project-foundation` active)
+  - [x] Conventional Commits with meaningful messages
   - [ ] Commits on **at least 5 distinct calendar days** within the 6-day window
 
 ## 7. Required Root Documentation Deliverables (Exact Filenames)
