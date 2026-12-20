@@ -38,3 +38,21 @@
   - No `.env` / Neon DB credentials present yet (expected at this stage; schema & client are fully validated and ready).
 - **Next Steps:**
   - Review Phase 2 foundation on `feature/project-foundation`, merge into `develop` when approved, and begin Phase 3.
+
+---
+
+## Day 2 (cont.) — 2026-12-20 (Phase 3: Workload Input & AI Intake)
+- **Completed:**
+  - Merged `feature/project-foundation` into `develop`, pushed `develop`, and branched `feature/workload-input`.
+  - Verified current official model IDs across all 6 required providers via live web docs (18 models: flagship, mid-tier, smallest each) in `src/lib/pricing/models.ts` + sample stack defaults in `src/lib/pricing/defaults.ts`.
+  - Installed `@google/genai`, `@upstash/redis`, and `@upstash/ratelimit`.
+  - Built accessible UI primitives (`Label`, `Textarea`, `Select`, `Slider`).
+  - Built `/analyzer` multi-line workload form with cascading Provider/Model dropdowns, task types, quality requirements, caching/batch sliders, duplicate/remove/sample-stack controls, and hydration-safe `localStorage` persistence (`usePersistedWorkloads`).
+  - Implemented `POST /api/intake` with server-side Gemini structured JSON output, strict Zod v4 validation, catalog alias normalization (fixing a real bug caught by our unit test where `"turbo"` in `gpt-4-turbo-preview` mapped to mid-tier instead of flagship), Upstash Redis IP rate limiting, hard `$5/day` atomic spend cap (with process-local dev fallback), timeout handling, and graceful manual fallback.
+  - Built editable review step in `PlainEnglishIntake` showing amber `"Inferred"` badges that clear when users edit a field, plus confidence notes and warnings.
+  - Added 10 Vitest unit tests (`tests/validation/ai-intake.test.ts`) and documented exact system prompt & schema in `PROMPTS.md`.
+- **Pending:**
+  - Phase 4: verified per-token pricing tables (`PRICING_SOURCES.md`), benchmark-backed tiers (`MODEL_TIERS.md`), deterministic cost engine modules, and ≥5 cost-engine tests (incl. no double-counting).
+  - Live test of `POST /api/intake` once `GEMINI_API_KEY` is added to `.env`.
+- **Next Steps:**
+  - Merge `feature/workload-input` into `develop`, push to GitHub, and await go-ahead for Phase 4.

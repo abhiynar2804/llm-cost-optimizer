@@ -5,7 +5,7 @@
 - **Live Deployment:** `[TBD — Vercel deployment URL]`
 - **Demo Video:** `[TBD — Demo video link]`
 
-> **Status:** Phase 2 in progress (Next.js foundation, UI design system, Prisma schema, shared types & Zod validation). Feature development begins in Phase 3.
+> **Status:** Phase 3 complete (6-provider verified model catalog, multi-line workload form with `localStorage` persistence, server-side Gemini plain-English intake with Zod validation, editable review step, rate limiting & $5/day spend cap). Next: Phase 4 (deterministic cost engine & verified pricing tables).
 
 ---
 
