@@ -1,7 +1,7 @@
 # Automated Tests — TokenTrim (Meterline LLM Cost Optimizer)
 
 Automated testing uses **Vitest** (`npm run test`).  
-Current suite: **23 tests across 2 test files** (exceeds the assignment minimum of 8 tests: ≥5 cost-engine incl. non-double-counting proof + ≥2 AI intake validation tests).
+Current suite: **24 tests across 3 test files** (exceeds the assignment minimum of 8 tests: ≥5 cost-engine incl. non-double-counting proof + ≥2 AI intake validation tests).
 
 ---
 
@@ -59,6 +59,12 @@ All monetary assertions use **hand-calculated expected values** against either v
 | 8 | `strictly clamps DAILY_AI_SPEND_CAP_USD to a maximum of $5.00` | Proves env misconfiguration cannot raise the daily cap above `$5.00`. |
 | 9 | `blocks AI spend reservations once the daily cap is reached` | Atomic spend reservation blocks calls once projected spend exceeds cap. |
 | 10 | `rate limits excessive requests from the same IP` | Per-IP sliding window blocks request #11 while leaving other IPs unaffected. |
+
+### 3. Phase 4 Sample Audit Regression Fixture — `tests/cost-engine/sample-audit.test.ts` (1 test)
+
+| # | Test Name | What It Covers |
+| :---: | :--- | :--- |
+| 1 | `reproduces exact hand-calculated results for both workloads and combined totals` | Locks exact independently hand-calculated figures for the 2-workload smoke test (`Support Bot` + `Nightly Tagging`: `$1,808.00 → $20.37`, savings `$1,787.63/mo`, `$21,451.56/yr`), zero double-counting reconciliation, and Haiku 5.5 vs. GPT-6 Luna post-batch/cache ranking in `topAlternatives`. |
 
 ---
 

@@ -103,3 +103,12 @@ For each workload line, rank all models meeting `qualityRequirement` for `taskTy
 - **High Savings (`totalMonthlySavings >= $1,000`):** Prominently surface Meterline CTA ("Book a committed-capacity review").
 - **Healthy Savings (`$50 <= totalMonthlySavings < $1,000`):** Show clear list-price savings + optional Meterline note.
 - **Already Efficient (`totalMonthlySavings < $50`):** Explicitly say *"Your stack is already well-optimized"* — do NOT invent savings — and surface the *"Notify me when prices drop for my stack"* email signup.
+
+## 6. Known Calculation Limitations (Phase 4 Audit — 2026-12-21)
+
+1. **Minimum cacheable prefix length is not enforced:** Providers enforce minimum prefix sizes before caching activates (e.g., 1,024+ tokens on many OpenAI/Anthropic tiers, 64-token alignment on Mistral). Short prefixes (such as 40% of 600 tokens = 240 tokens/req) may earn `$0` real-world cache savings until repeated context exceeds the provider minimum.
+2. **Base-cost tie-breaking in Step 1 Downgrade:** Step 1 selects the cheapest model using standard pre-cache, pre-batch base cost. When two models tie (e.g., `openai:gpt-6-luna` and `anthropic:claude-haiku-5-5` both at `$18.00`), the first catalog match wins Step 1, while `topAlternatives` evaluates post-cache/post-batch costs (showing Haiku 5.5 at `$7.39` vs. Luna at `$8.18` because Anthropic stacks batch + caching).
+3. **Hardcoded routing split heuristics:** Task-type splits (`50/35/25/25/15/10%`) live in `src/lib/cost-engine/constants.ts` and are not yet user-configurable sliders in the UI/API.
+4. **Expiring intro pricing warning-only:** `google:gemini-3.8-flash` is flagged `introductory_expiring` (`$0.75/$3.75` through `2026-12-31`, doubling to `$1.50/$7.50` on `2027-01-01`). Updating rates on/after `2027-01-01` requires a manual catalog version bump (no automatic clock-based price switching).
+5. **Reconciliation vs. raw trace rounding:** `levers` absorbs sub-cent rounding residue (`<= $0.03`) into the largest active lever so `current - sum(levers) === optimized` to `$0.00`; individual `leverTraces` display independently rounded intermediate values.
+
