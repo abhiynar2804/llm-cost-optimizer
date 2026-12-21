@@ -101,6 +101,13 @@ function inferTierFromLegacyAlias(
   return "flagship";
 }
 
+const LEGACY_MODEL_REDIRECTS: Record<string, string> = {
+  "google:gemini-3-pro-preview": "google:gemini-3.1-pro-preview",
+  "deepseek:deepseek-v4-flash": "deepseek:deepseek-flash",
+  "meta_hosted:Llama-4-Maverick-17B-128E-Instruct":
+    "meta_hosted:Llama-4-Maverick-17B-128E-Instruct-FP8",
+};
+
 function createServerLineId(index: number): string {
   return `ai-${Date.now().toString(36)}-${index + 1}`;
 }
@@ -149,8 +156,16 @@ export function parseAndNormalizeAiIntake(
       let finalProvider: ProviderId = line.provider;
       let finalModelId = line.modelId;
 
-      const exactMatch = getModelCatalogEntry(line.modelId);
-      if (!exactMatch) {
+      const redirectedId = LEGACY_MODEL_REDIRECTS[line.modelId] ?? line.modelId;
+      const exactMatch = getModelCatalogEntry(redirectedId);
+      if (redirectedId !== line.modelId && exactMatch) {
+        finalProvider = exactMatch.provider;
+        finalModelId = exactMatch.id;
+        inferredSet.add("modelId");
+        warnings.push(
+          `"${line.name}": updated legacy/alias model "${line.modelId}" to active model "${exactMatch.displayName}".`
+        );
+      } else if (!exactMatch) {
         const tier = inferTierFromLegacyAlias(line.modelId);
         const fallback = getDefaultModelForProvider(line.provider, tier);
         finalProvider = fallback.provider;

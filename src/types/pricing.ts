@@ -24,23 +24,40 @@ export type QualityRequirement =
 /** 3 = frontier capability, 2 = strong mid-tier capability, 1 = basic/efficient capability. */
 export type QualityScore = 1 | 2 | 3;
 
+export type PricingStatus = "verified" | "introductory_expiring" | "legacy_alias";
+
+export interface LongContextTier {
+  /** Input token threshold per request above which long-context pricing applies. */
+  thresholdInputTokens: number;
+  inputPer1M: number;
+  outputPer1M: number;
+  cacheReadPer1M: number | null;
+  cacheWritePer1M: number | null;
+}
+
 export interface ModelPricing {
-  /** Canonical unique ID, e.g. "openai:gpt-..." */
+  /** Canonical unique ID, e.g. "openai:gpt-6.3-astra" */
   id: string;
   provider: ProviderId;
   providerDisplayName: string;
   displayName: string;
   tier: ModelTier;
-  /** USD per 1M input tokens */
+  /** Current verification / lifecycle status */
+  pricingStatus: PricingStatus;
+  /** USD per 1M input tokens (standard / short-context rate) */
   inputPer1M: number;
-  /** USD per 1M output tokens */
+  /** USD per 1M output tokens (standard / short-context rate) */
   outputPer1M: number;
-  /** USD per 1M cached input read tokens, or null if unsupported */
+  /** USD per 1M cached input read tokens, or null if unsupported/unverified */
   cacheReadPer1M: number | null;
-  /** USD per 1M cache write tokens, or null if no separate fee or unsupported */
+  /** USD per 1M cache write tokens, or null if no separate write fee or unsupported */
   cacheWritePer1M: number | null;
-  /** Fractional discount on 24h async batch traffic (e.g. 0.50 = 50% off), or null if unsupported */
+  /** Optional long-context pricing tier (e.g. >100k, >200k, >272k input tokens) */
+  longContextTier: LongContextTier | null;
+  /** Fractional discount on 24h async batch traffic (e.g. 0.50 = 50% off), or null if unsupported/unverified */
   batchDiscountPct: number | null;
+  /** Whether prompt caching can stack cleanly with batch discounts on this provider */
+  batchStacksWithCaching: boolean;
   /** Quality tier per task type backed by MODEL_TIERS.md citations */
   taskQualityTier: Record<TaskType, QualityScore>;
   /** Official provider pricing URL verified in PRICING_SOURCES.md */
@@ -49,6 +66,12 @@ export interface ModelPricing {
   benchmarkSourceUrl: string;
   /** ISO date YYYY-MM-DD when pricing was last verified */
   lastVerified: string;
+  /** Provider-specific billing notes (TTL, Peak/Off-Peak, expiring intro rate, etc.) */
+  pricingNotes: string;
+  /** Cache retention / support notes */
+  cacheNotes: string;
+  /** Batch eligibility / restriction notes */
+  batchNotes: string;
 }
 
 export interface ProviderMetadata {
