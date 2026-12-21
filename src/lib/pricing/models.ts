@@ -41,8 +41,8 @@ export const PROVIDER_CATALOG: ProviderMetadata[] = [
   {
     id: "deepseek",
     displayName: "DeepSeek",
-    shortDescription: "DeepSeek V4 Pro, V4 Flash, and non-thinking alias",
-    officialPricingUrl: "https://api-docs.deepseek.com/",
+    shortDescription: "DeepSeek V4 Pro, Flash, and legacy non-thinking alias",
+    officialPricingUrl: "https://api-docs.deepseek.com/quick_start/pricing",
   },
   {
     id: "meta_hosted",
@@ -124,14 +124,16 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
 
   // Google (Gemini)
+  // Audit fix (2026-12-21): `gemini-3-pro-preview` was deprecated/shut down on 2026-03-09.
+  // Replaced with active successor `gemini-3.1-pro-preview`.
   {
-    id: "google:gemini-3-pro-preview",
+    id: "google:gemini-3.1-pro-preview",
     provider: "google",
     providerDisplayName: "Google (Gemini)",
-    apiModelName: "gemini-3-pro-preview",
-    displayName: "Gemini 3 Pro",
+    apiModelName: "gemini-3.1-pro-preview",
+    displayName: "Gemini 3.1 Pro",
     tier: "flagship",
-    shortNote: "Frontier multimodal reasoning & long context",
+    shortNote: "Frontier multimodal reasoning & long context (replaces retired 3 Pro Preview)",
     officialPricingUrl: "https://ai.google.dev/gemini-api/docs/pricing",
   },
   {
@@ -188,6 +190,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
 
   // DeepSeek
+  // Audit fix (2026-12-21): Official docs list `deepseek-v4-pro` and `deepseek-flash`
+  // (`deepseek-v4-flash` and `deepseek-chat` are legacy aliases routed to `deepseek-flash`).
   {
     id: "deepseek:deepseek-v4-pro",
     provider: "deepseek",
@@ -196,38 +200,39 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     displayName: "DeepSeek V4 Pro",
     tier: "flagship",
     shortNote: "Flagship reasoning with peak/off-peak pricing",
-    officialPricingUrl: "https://api-docs.deepseek.com/",
+    officialPricingUrl: "https://api-docs.deepseek.com/quick_start/pricing",
   },
   {
-    id: "deepseek:deepseek-v4-flash",
+    id: "deepseek:deepseek-flash",
     provider: "deepseek",
     providerDisplayName: "DeepSeek",
-    apiModelName: "deepseek-v4-flash",
-    displayName: "DeepSeek V4 Flash",
+    apiModelName: "deepseek-flash",
+    displayName: "DeepSeek V4.1 Flash",
     tier: "mid",
-    shortNote: "High-efficiency general model with auto-caching",
-    officialPricingUrl: "https://api-docs.deepseek.com/",
+    shortNote: "Active Flash endpoint (V4.1-Flash) with auto-caching",
+    officialPricingUrl: "https://api-docs.deepseek.com/quick_start/pricing",
   },
   {
     id: "deepseek:deepseek-chat",
     provider: "deepseek",
     providerDisplayName: "DeepSeek",
     apiModelName: "deepseek-chat",
-    displayName: "DeepSeek Chat (Non-thinking)",
+    displayName: "DeepSeek Chat (Alias → Flash)",
     tier: "small",
-    shortNote: "Fast non-thinking alias routed to V4 Flash",
-    officialPricingUrl: "https://api-docs.deepseek.com/",
+    shortNote: "Legacy non-thinking alias billed at Flash rates",
+    officialPricingUrl: "https://api-docs.deepseek.com/quick_start/pricing",
   },
 
   // Open-Weight Hosted (Meta Llama via Together AI)
+  // Audit fix (2026-12-21): Exact serverless FP8 ID for Maverick pricing on Together AI.
   {
-    id: "meta_hosted:Llama-4-Maverick-17B-128E-Instruct",
+    id: "meta_hosted:Llama-4-Maverick-17B-128E-Instruct-FP8",
     provider: "meta_hosted",
     providerDisplayName: "Meta Llama (Together AI)",
-    apiModelName: "meta-llama/Llama-4-Maverick-17B-128E-Instruct",
-    displayName: "Llama 4 Maverick (17B-128E)",
+    apiModelName: "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
+    displayName: "Llama 4 Maverick (17B-128E FP8)",
     tier: "flagship",
-    shortNote: "Open-weight MoE flagship served serverless",
+    shortNote: "Open-weight MoE flagship served serverless (FP8)",
     officialPricingUrl: "https://www.together.ai/pricing",
   },
   {

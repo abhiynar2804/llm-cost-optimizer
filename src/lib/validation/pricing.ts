@@ -43,17 +43,34 @@ export const leadIntentSchema = z.enum([
   "price_alert",
 ]);
 
+export const pricingStatusSchema = z.enum([
+  "verified",
+  "introductory_expiring",
+  "legacy_alias",
+]);
+
+export const longContextTierSchema = z.object({
+  thresholdInputTokens: z.number().int().positive(),
+  inputPer1M: z.number().nonnegative(),
+  outputPer1M: z.number().nonnegative(),
+  cacheReadPer1M: z.number().nonnegative().nullable(),
+  cacheWritePer1M: z.number().nonnegative().nullable(),
+});
+
 export const modelPricingSchema = z.object({
   id: z.string().min(1),
   provider: providerIdSchema,
   providerDisplayName: z.string().min(1),
   displayName: z.string().min(1),
   tier: modelTierSchema,
+  pricingStatus: pricingStatusSchema,
   inputPer1M: z.number().nonnegative(),
   outputPer1M: z.number().nonnegative(),
   cacheReadPer1M: z.number().nonnegative().nullable(),
   cacheWritePer1M: z.number().nonnegative().nullable(),
+  longContextTier: longContextTierSchema.nullable(),
   batchDiscountPct: z.number().min(0).max(1).nullable(),
+  batchStacksWithCaching: z.boolean(),
   taskQualityTier: z.object({
     chat: qualityScoreSchema,
     classification_extraction: qualityScoreSchema,
@@ -65,6 +82,9 @@ export const modelPricingSchema = z.object({
   sourceUrl: z.url(),
   benchmarkSourceUrl: z.url(),
   lastVerified: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD"),
+  pricingNotes: z.string(),
+  cacheNotes: z.string(),
+  batchNotes: z.string(),
 });
 
 export const tokenUsageSchema = z.object({
