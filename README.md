@@ -5,7 +5,7 @@
 - **Live Deployment:** `[TBD — Vercel deployment URL]`
 - **Demo Video:** `[TBD — Demo video link]`
 
-> **Status:** Phase 3 complete (6-provider verified model catalog, multi-line workload form with `localStorage` persistence, server-side Gemini plain-English intake with Zod validation, editable review step, rate limiting & $5/day spend cap). Next: Phase 4 (deterministic cost engine & verified pricing tables).
+> **Status:** Phase 4 complete (audited 18-model catalog, verified pricing tables in `PRICING_SOURCES.md`, quality tiers in `MODEL_TIERS.md`, deterministic 5-step cost engine waterfall with zero double-counting, `POST /api/analyze`, and 23 passing Vitest tests). Next: Phase 5 (landing page & results dashboard).
 
 ---
 

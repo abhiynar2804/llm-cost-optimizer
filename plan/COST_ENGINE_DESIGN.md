@@ -50,30 +50,29 @@ Step 1: Model Downgrade
 Step 2: Smart Routing
    │   Only applied if the selected model after Step 1 is NOT already a small (tier-1) model
    │   AND task type has an appropriate easy-traffic split.
-   │   Split share (configurable constants with documented rationale in code & UI):
-   │     - classification/extraction: 60% routed to smallest qualifying model (if not downgraded already)
-   │     - chat: 40%
-   │     - RAG/Q&A: 30%
+   │   Split share (conservative heuristics implemented in `src/lib/cost-engine/constants.ts`):
+   │     - classification_extraction: 50% routed to cheapest small-tier model
+   │     - chat: 35%
+   │     - RAG/Q&A: 25%
    │     - summarisation: 25%
-   │     - code generation: 20%
-   │     - agentic/multi-step: 15%
-   │   (If user chose "must stay frontier", default easy-routing share is 0% unless overridden,
-   │    preserving quality guarantees honestly!)
+   │     - code generation: 15%
+   │     - agentic/multi-step: 10%
+   │   (If user chose "must_stay_frontier", routing share is strictly 0%!)
    │   routingSavings = max(0, costAfterDowngrade - costAfterRouting)
    ▼
 Step 3: Prompt Caching
-   │   Applied ONLY to the un-routed + routed models that actually support caching,
-   │   on the repeatedPrefixPct share of input tokens.
-   │   Accounts for BOTH cache write cost (amortized over estimated cache hit rate)
-   │   AND cache read cost vs. standard input rate.
-   │   If net caching delta <= 0 (e.g., write fee exceeds read savings at low traffic),
+   │   Applied ONLY to the post-routing model buckets that have verified cacheReadPer1M.
+   │   Assumes 80% cache hit rate / 20% cold misses (paying cacheWritePer1M or inputPer1M).
+   │   If cacheReadPer1M is null (e.g., Together AI Llama serverless) OR net savings <= 0,
    │   cachingSavings = 0 and caching is NOT recommended.
    ▼
 Step 4: Batch Pricing (24-hour Async Traffic)
-   │   Applied ONLY to batchEligiblePct of traffic on models whose provider offers batch discounts,
-   │   using the already-reduced per-request cost (never double-discounting cached/routed tokens
-   │   against the original pre-downgrade baseline).
-   │   Check provider rules (e.g., caching + batch stacking rules documented per provider).
+   │   Applied ONLY to batchEligiblePct of remaining spend where batchDiscountPct != null
+   │   (DeepSeek and Together AI Llama serverless are strictly null → $0).
+   │   Stacking rule:
+   │     - Anthropic (`batchStacksWithCaching: true`): applies to post-cache eligible share.
+   │     - OpenAI, Google, Mistral (`false`): excludes already-cached prefix tokens so
+   │       cached tokens are never double-discounted.
    ▼
    ══► LIST-PRICE OPTIMIZED MONTHLY COST = baseline - (downgrade + routing + caching + batch)
    ▼

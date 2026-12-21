@@ -56,3 +56,23 @@
   - Live test of `POST /api/intake` once `GEMINI_API_KEY` is added to `.env`.
 - **Next Steps:**
   - Merge `feature/workload-input` into `develop`, push to GitHub, and await go-ahead for Phase 4.
+
+---
+
+## Day 3 — 2026-12-21 (Phase 4: Verified Pricing & Deterministic Cost Engine)
+- **Completed:**
+  - Branched `feature/cost-engine` from `develop` (synced with `origin/develop`).
+  - Audited all 18 models across official provider pricing pages (`checked 2026-12-21`). Caught and fixed 3 real catalog issues:
+    1. Replaced retired Google `gemini-3-pro-preview` (shut down `2026-03-09`) with active `gemini-3.1-pro-preview`.
+    2. Updated DeepSeek `deepseek-v4-flash` → canonical `deepseek-flash` (marked `deepseek-chat` as `legacy_alias`).
+    3. Updated Together AI Maverick to exact FP8 serverless SKU `Llama-4-Maverick-17B-128E-Instruct-FP8`.
+  - Documented honest limitations: DeepSeek uses conservative Peak rates + `batchDiscountPct: null` (no async Batch API); Together AI Llama sets `cacheReadPer1M: null` and `batchDiscountPct: null` where unverified per SKU; Gemini 3.8 Flash flags its expiring intro rate (`2026-12-31`).
+  - Created `src/lib/pricing/catalog.ts` (decoupled from math), `PRICING_SOURCES.md`, and `MODEL_TIERS.md` (public benchmarks + explicit subjective judgments).
+  - Implemented modular deterministic cost engine under `src/lib/cost-engine/` (`current-cost.ts`, `downgrade.ts`, `routing.ts`, `prompt-caching.ts`, `batch-pricing.ts`, `committed-capacity.ts`, `alternatives.ts`, `orchestrator.ts`) with full `LeverStepTrace` exposing spend before, eligible spend, savings, spend after, assumptions, and limitations.
+  - Implemented `POST /api/analyze` (Zod-validated, server-side recomputed, handles unsupported/retired models gracefully, zero AI calls).
+  - Wrote 13 hand-calculated Vitest tests (`tests/cost-engine/cost-engine.test.ts`), including a complete 5-step zero-double-counting waterfall proof that caught & fixed a $0.03 rounding mismatch between `annualSavingsUsd` and `12 × monthlySavingsUsd`.
+  - Created `TESTS.md` documenting all 23 passing tests.
+- **Pending:**
+  - Phase 5: Landing page polish + Results Dashboard wired to live deterministic engine (KPI hero, per-line cards, top-3 comparison table, Recharts savings lever chart, >$1,000/mo Meterline CTA, <$50/mo honest state).
+- **Next Steps:**
+  - Run full verification suite + API smoke test, merge `feature/cost-engine` into `develop`, push to GitHub, and await Phase 5 approval.

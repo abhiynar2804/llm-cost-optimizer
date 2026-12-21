@@ -44,7 +44,7 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 ## 2. Mandatory Backend
 - [~] Next.js Route Handlers with server-side validation (Zod) and typed responses (`POST /api/intake` complete; remaining routes in Phases 4–6)
 - [x] `POST /api/intake` — server-side plain-English parsing with Gemini API
-- [ ] `POST /api/analyze` — deterministic cost calculation endpoint (optional preview or paired with report creation)
+- [x] `POST /api/analyze` — deterministic cost calculation endpoint (recomputes server-side, Zod-validated, zero AI)
 - [ ] `POST /api/reports` — create/save report + lead capture (PostgreSQL + Resend email)
 - [ ] `GET /api/reports/[slug]` — public report payload **with email & company name stripped**
 - [ ] `POST /api/alerts` — price-drop alert signup for efficient/<$50 stacks (or unified lead record with `intent` field)
@@ -65,17 +65,17 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [~] Full prompt(s), output schema, rationale, and failed attempts documented in `PROMPTS.md` (v1.0 documented; live Gemini test iteration pending key)
 
 ## 4. Cost Calculations (Deterministic Engine)
-- [ ] Pricing data stored separately from calculation logic (`src/lib/pricing/`)
-- [ ] Each price traced to official pricing page URL and verification date
-- [ ] Current monthly cost computed from published per-token prices
-- [ ] Model downgrade lever: cheapest model meeting quality tier for task type
-- [ ] Prompt caching lever: uses each provider's real cache write/read pricing (and break-even/TTL check)
-- [ ] Batch pricing lever: applies provider's real batch discount only to batch-eligible %
-- [ ] Smart routing lever: splits easy requests to small model, rest stay on selected model (assumed split & rationale explicitly stated)
-- [ ] Committed capacity lever: flat **20% off list price** on top, explicitly disclosed as Meterline's assumed discount
-- [ ] **No double-counting**: levers applied in documented, deterministic sequential order
-- [ ] Handles edge cases: 0 tokens, 0% prefix, 100% batch, unsupported caching/batch providers, already-optimal model, tiny savings (<$50/mo)
-- [ ] Quality tiers backed by public benchmarks/leaderboards/provider docs in `MODEL_TIERS.md`
+- [x] Pricing data stored separately from calculation logic (`src/lib/pricing/catalog.ts`)
+- [x] Each price traced to official pricing page URL and verification date (`PRICING_SOURCES.md`, `2026-12-21`)
+- [x] Current monthly cost computed from published per-token prices (incl. long-context tiers)
+- [x] Model downgrade lever: cheapest model meeting quality tier for task type
+- [x] Prompt caching lever: uses each provider's real cache write/read pricing (80% hit / 20% write amortization + negative-ROI check)
+- [x] Batch pricing lever: applies provider's real batch discount only to batch-eligible % (respects unsupported providers & stacking rules)
+- [x] Smart routing lever: splits easy requests to small model, rest stay on selected model (assumed split & rationale explicitly stated; 0% on `must_stay_frontier`)
+- [x] Committed capacity lever: flat **20% off list price** on top, explicitly disclosed as Meterline's hypothetical commercial assumption
+- [x] **No double-counting**: levers applied in documented, deterministic sequential order (`downgrade → routing → caching → batch → 20% committed capacity`) with full `LeverStepTrace`
+- [x] Handles edge cases: 0 tokens, 0% prefix, 100% batch, unsupported caching/batch providers (DeepSeek, Together AI), already-optimal model, tiny savings (<$50/mo)
+- [x] Quality tiers backed by public benchmarks/leaderboards/provider docs in `MODEL_TIERS.md` (with subjective judgments clearly labeled)
 
 ## 5. Database and Security
 - [~] Neon PostgreSQL + Prisma ORM with relational schema & migrations (`schema.prisma` validated + client generated; live DB connection & first migration pending Neon credentials)
@@ -92,9 +92,9 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 ## 6. Engineering and Testing
 - [x] TypeScript strict mode enabled (`"strict": true`)
 - [~] ESLint + TypeScript check + Vitest all pass (ESLint & `tsc --noEmit` passing; Vitest configured, tests written in Phases 3–6)
-- [ ] **Minimum 8 automated tests** total:
-  - [ ] ≥5 cost-engine tests
-  - [ ] ≥1 test proving optimization levers are NOT double-counted
+- [x] **Minimum 8 automated tests** total (23 passing across 2 files):
+  - [x] ≥5 cost-engine tests (13 passing in `tests/cost-engine/cost-engine.test.ts`)
+  - [x] ≥1 test proving optimization levers are NOT double-counted (hand-calculated 5-step waterfall proof)
   - [x] ≥2 AI intake output validation tests (Zod schema + normalization + cap/rate-limit tests — 10 tests passing)
 - [ ] `.github/workflows/ci.yml` runs lint, type-check, and tests on every push to `main` (green check on latest commit)
 - [x] Working production build (`npm run build`)
@@ -110,9 +110,9 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [ ] `ARCHITECTURE.md` (Mermaid/ASCII diagram, data flow, stack choice justification, LLM cost/latency bounding, 10k reports/day scaling plan)
 - [ ] `BUILD_LOG.md` (all 6 days, exact format `## Day X — YYYY-MM-DD`, Hours worked, Shipped today, Learned, Stuck on, Tomorrow; honest entries)
 - [ ] `RETRO.md` (5 questions, 150–400 words each, incl. 1–10 self-ratings with 1-sentence justification each)
-- [ ] `TESTS.md` (every automated test: file name, coverage, how to run)
-- [ ] `PRICING_SOURCES.md` (exact format per provider, official URLs, `checked YYYY-MM-DD`)
-- [ ] `MODEL_TIERS.md` (quality tiers per task type, benchmark/doc sources, judgment notes)
+- [x] `TESTS.md` (every automated test: file name, coverage, how to run — 23 tests)
+- [x] `PRICING_SOURCES.md` (exact format per provider, official URLs, `checked 2026-12-21`)
+- [x] `MODEL_TIERS.md` (quality tiers per task type, benchmark/doc sources, explicit judgment notes)
 - [~] `PROMPTS.md` (full prompts, output schema, rationale complete; live Gemini edge-case log pending real key test)
 - [ ] `.github/workflows/ci.yml`
 
