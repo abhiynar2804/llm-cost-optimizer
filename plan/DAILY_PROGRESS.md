@@ -76,3 +76,16 @@
   - Phase 5: Landing page polish + Results Dashboard wired to live deterministic engine (KPI hero, per-line cards, top-3 comparison table, Recharts savings lever chart, >$1,000/mo Meterline CTA, <$50/mo honest state).
 - **Next Steps:**
   - Run full verification suite + API smoke test, merge `feature/cost-engine` into `develop`, push to GitHub, and await Phase 5 approval.
+
+---
+
+## Day 4 — 2026-12-22 (Phase 4 Audit Fixes & Phase 5: Landing Page + Results Dashboard)
+- **Completed:**
+  - Finished targeted Phase 4 audit fixes (`minCachePrefixTokens` guard + post-cache/post-batch model ranking in Step 1) and merged `chore/cost-engine-audit` into `develop`.
+  - Branched `feature/results-dashboard` from `develop` and installed `recharts`.
+  - Created `LANDING_COPY.md` (7-word hero headline, 23-word subheadline, primary CTA, explicitly labeled mocked social proof, 5 real FAQs) and built the full `/` landing page (`src/app/page.tsx`).
+  - Built Results Dashboard components (`SavingsHero`, `ThresholdBanner`, `LeverContributionChart`, `PerLineBreakdown`, `TopAlternativesTable`, `AssumptionsDisclosure`, `ResultsDashboard`) and wired live deterministic calculations into `/analyzer` (`AnalyzerWorkspace`).
+- **Pending:**
+  - Phase 6: Lead capture (`POST /api/reports`, `POST /api/alerts`), Neon DB migration, Resend transactional email, Upstash rate limit on lead forms, public `/report/[slug]` page (PII-stripped), and dynamic Open Graph image.
+- **Next Steps:**
+  - Verify `test`, `typecheck`, `lint`, `build`, and live `/` + `/analyzer` HTTP smoke test, then merge `feature/results-dashboard` into `develop` and push.
