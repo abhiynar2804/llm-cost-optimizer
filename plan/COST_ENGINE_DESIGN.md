@@ -103,3 +103,12 @@ For each workload line, rank all models meeting `qualityRequirement` for `taskTy
 - **High Savings (`totalMonthlySavings >= $1,000`):** Prominently surface Meterline CTA ("Book a committed-capacity review").
 - **Healthy Savings (`$50 <= totalMonthlySavings < $1,000`):** Show clear list-price savings + optional Meterline note.
 - **Already Efficient (`totalMonthlySavings < $50`):** Explicitly say *"Your stack is already well-optimized"* — do NOT invent savings — and surface the *"Notify me when prices drop for my stack"* email signup.
+
+## 6. Known Calculation Limitations (Updated after Targeted Fixes 1 & 2 — 2026-12-21)
+
+1. **Minimum cacheable prefix lengths enforced:** `minCachePrefixTokens` is enforced per model/provider (`1024` OpenAI/Anthropic/Google Flash & Lite, `2048` Google Pro, `64` Mistral/DeepSeek, `null` Together AI Llama serverless). Short prefixes below threshold (or `null`) conservatively produce `$0` caching savings.
+2. **Post-cache/post-batch recommendation ranking:** Step 1 ranks qualifying candidates by their complete supported post-cache, post-batch monthly cost (matching `topAlternatives`), while recording only the model-switch delta in Step 1 to prevent double-counting.
+3. **Hardcoded routing split heuristics:** Task-type splits (`50/35/25/25/15/10%`) live in `src/lib/cost-engine/constants.ts` and are not yet user-configurable sliders in the UI/API.
+4. **Expiring intro pricing warning-only:** `google:gemini-3.8-flash` is flagged `introductory_expiring` (`$0.75/$3.75` through `2026-12-31`, doubling to `$1.50/$7.50` on `2027-01-01`). Updating rates on/after `2027-01-01` requires a manual catalog version bump (no automatic clock-based price switching).
+5. **Reconciliation vs. raw trace rounding:** `levers` absorbs sub-cent rounding residue (`<= $0.03`) into the largest active lever so `current - sum(levers) === optimized` to `$0.00`; individual `leverTraces` display independently rounded intermediate values.
+

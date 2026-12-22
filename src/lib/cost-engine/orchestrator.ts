@@ -87,7 +87,9 @@ export function analyzeWorkloadLine(
     workload,
     workload.taskType,
     workload.qualityRequirement,
-    catalog
+    catalog,
+    workload.repeatedPrefixPct,
+    workload.batchEligiblePct
   );
 
   const routing = calculateSmartRouting(

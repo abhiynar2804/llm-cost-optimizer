@@ -46,6 +46,7 @@ const SYNTHETIC_FLAGSHIP: ModelPricing = {
   outputPer1M: 20.0,
   cacheReadPer1M: 1.0,
   cacheWritePer1M: 12.5,
+  minCachePrefixTokens: 64,
   longContextTier: null,
   batchDiscountPct: 0.5,
   batchStacksWithCaching: false,
@@ -521,6 +522,86 @@ describe("Error handling & zero edge cases", () => {
         makeWorkload({ modelId: "google:gemini-3-pro-preview" })
       )
     ).toThrow(UnsupportedModelError);
+  });
+
+  it("disables caching when prefix tokens fall below provider minimum or threshold is null", () => {
+    const luna = MODEL_PRICING_CATALOG.find(
+      (m) => m.id === "openai:gpt-6-luna"
+    )!;
+    // 40% of 600 tokens = 240 prefix tokens/req (< 1,024 minimum on OpenAI)
+    const belowMin = calculatePromptCaching(
+      [
+        {
+          model: luna,
+          shareFraction: 1,
+          requests: 200_000,
+          inputCostUsd: 12,
+          outputCostUsd: 6,
+          baseCostUsd: 18,
+        },
+      ],
+      { requestsPerMonth: 200_000, avgInputTokens: 600, avgOutputTokens: 60 },
+      40
+    );
+    expect(belowMin.applied).toBe(false);
+    expect(belowMin.savingsUsd).toBe(0);
+    expect(belowMin.trace.limitations.join(" ")).toContain("240 < 1024");
+
+    // Null threshold disables caching conservatively even when prefix is large
+    const noThresholdModel: ModelPricing = {
+      ...SYNTHETIC_MID,
+      minCachePrefixTokens: null,
+    };
+    const noThreshold = calculatePromptCaching(
+      [
+        {
+          model: noThresholdModel,
+          shareFraction: 1,
+          requests: 100_000,
+          inputCostUsd: 4_000,
+          outputCostUsd: 1_000,
+          baseCostUsd: 5_000,
+        },
+      ],
+      { requestsPerMonth: 100_000, avgInputTokens: 10_000, avgOutputTokens: 100 },
+      50
+    );
+    expect(noThreshold.applied).toBe(false);
+    expect(noThreshold.savingsUsd).toBe(0);
+  });
+
+  it("ranks tied base-cost models by complete supported post-cache/post-batch cost (Haiku 5.5 vs GPT-6 Luna)", () => {
+    // 200,000 req, 3,000 in, 200 out, 50% prefix (1,500 tokens >= 1,024 min), 100% batch
+    // Base cost for BOTH openai:gpt-6-luna and anthropic:claude-haiku-5-5:
+    //   600M in × $0.10 = $60.00; 40M out × $0.50 = $20.00; total = $80.00
+    // Caching (300M prefix, 80% hit @ $0.01 + 20% write @ $0.125 = $0.033/1M → save $0.067/1M):
+    //   BOTH save 300M × $0.067 = $20.10 → post-cache = $59.90
+    // Batch (100% eligible, 50% off):
+    //   OpenAI (NON-stacking): 50% × ($30.00 uncached in + $20.00 out) = $25.00 → final $34.90
+    //   Anthropic (STACKING):  50% × $59.90 = $29.95 → final $29.95 (WINNER!)
+    const line = analyzeWorkloadLine(
+      makeWorkload({
+        id: "wl-haiku-vs-luna",
+        name: "Cache+Batch Tie Test",
+        provider: "anthropic",
+        modelId: "anthropic:claude-opus-5-5",
+        requestsPerMonth: 200_000,
+        avgInputTokens: 3_000,
+        avgOutputTokens: 200,
+        taskType: "classification_extraction",
+        qualityRequirement: "cheapest_that_works",
+        repeatedPrefixPct: 50,
+        batchEligiblePct: 100,
+      })
+    );
+
+    expect(line.recommendedModelId).toBe("anthropic:claude-haiku-5-5");
+    expect(line.topAlternatives[0]?.modelId).toBe("anthropic:claude-haiku-5-5");
+    expect(line.topAlternatives[0]?.isRecommended).toBe(true);
+    expect(line.optimizedMonthlyUsd).toBe(29.95);
+    expect(line.topAlternatives[0]?.estimatedMonthlyUsd).toBe(29.95);
+    expect(line.topAlternatives[1]?.modelId).toBe("openai:gpt-6-luna");
+    expect(line.topAlternatives[1]?.estimatedMonthlyUsd).toBe(34.9);
   });
 
   it("handles zero requests and zero cache/batch percentages cleanly without NaN", () => {

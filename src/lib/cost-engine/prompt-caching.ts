@@ -46,7 +46,11 @@ export function calculatePromptCaching(
   let eligibleSpendUsd = 0;
   let totalSavingsUsd = 0;
   const unsupportedModels: string[] = [];
+  const belowMinPrefixModels: string[] = [];
   const negativeRoiModels: string[] = [];
+  const prefixTokensPerRequest = Math.floor(
+    Math.max(0, usage.avgInputTokens) * prefixFraction
+  );
 
   const nextBuckets: CachedBucketState[] = buckets.map((bucket) => {
     const prefixInputCost = bucket.inputCostUsd * prefixFraction;
@@ -64,8 +68,23 @@ export function calculatePromptCaching(
     }
 
     const rates = getEffectiveRates(bucket.model, usage.avgInputTokens);
-    if (rates.cacheReadPer1M === null) {
+    const minPrefixTokens = bucket.model.minCachePrefixTokens;
+    if (rates.cacheReadPer1M === null || minPrefixTokens === null) {
       unsupportedModels.push(bucket.model.displayName);
+      return {
+        ...bucket,
+        cachedSavingsUsd: 0,
+        postCachePrefixInputCostUsd: prefixInputCost,
+        uncachedInputCostUsd: uncachedInputCost,
+        costAfterCachingUsd: bucket.baseCostUsd,
+        cachingApplied: false,
+      };
+    }
+
+    if (prefixTokensPerRequest < minPrefixTokens) {
+      belowMinPrefixModels.push(
+        `${bucket.model.displayName} (${prefixTokensPerRequest} < ${minPrefixTokens} min tokens)`
+      );
       return {
         ...bucket,
         cachedSavingsUsd: 0,
@@ -118,7 +137,12 @@ export function calculatePromptCaching(
   ];
   if (unsupportedModels.length > 0) {
     limitations.push(
-      `Caching skipped (unsupported or unverified rate): ${unsupportedModels.join(", ")}.`
+      `Caching skipped (unsupported rate or unavailable prefix threshold): ${unsupportedModels.join(", ")}.`
+    );
+  }
+  if (belowMinPrefixModels.length > 0) {
+    limitations.push(
+      `Caching skipped (repeated prefix below minimum cacheable length): ${belowMinPrefixModels.join(", ")}.`
     );
   }
   if (negativeRoiModels.length > 0) {

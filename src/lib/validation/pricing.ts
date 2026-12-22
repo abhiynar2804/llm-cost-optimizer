@@ -68,6 +68,7 @@ export const modelPricingSchema = z.object({
   outputPer1M: z.number().nonnegative(),
   cacheReadPer1M: z.number().nonnegative().nullable(),
   cacheWritePer1M: z.number().nonnegative().nullable(),
+  minCachePrefixTokens: z.number().int().positive().nullable(),
   longContextTier: longContextTierSchema.nullable(),
   batchDiscountPct: z.number().min(0).max(1).nullable(),
   batchStacksWithCaching: z.boolean(),
