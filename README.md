@@ -5,7 +5,7 @@
 - **Live Deployment:** `[TBD — Vercel deployment URL]`
 - **Demo Video:** `[TBD — Demo video link]`
 
-> **Status:** Phase 4 complete (audited 18-model catalog, verified pricing tables in `PRICING_SOURCES.md`, quality tiers in `MODEL_TIERS.md`, deterministic 5-step cost engine waterfall with zero double-counting, `POST /api/analyze`, and 23 passing Vitest tests). Next: Phase 5 (landing page & results dashboard).
+> **Status:** Phase 5 complete (polished B2B SaaS landing page, `LANDING_COPY.md`, live Results Dashboard wired to the deterministic cost engine, Recharts lever contribution chart, per-line breakdown with expandable waterfall audit trace, top-3 alternatives comparison, and `>$1,000/mo` / `<$50/mo` conditional banners). Next: Phase 6 (lead capture, Resend emails, & shareable public reports).
 
 ---
 

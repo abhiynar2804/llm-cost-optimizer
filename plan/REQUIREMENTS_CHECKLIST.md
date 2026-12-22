@@ -8,7 +8,7 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 ## 1. Mandatory Frontend
 - [x] Product has a distinct, memorable name (working name: **TokenTrim**)
 - [x] No login required; email is asked **only after** results are shown (architectural foundation)
-- [~] Landing page (`/`): Phase 2 foundation shell built; full copy/sections arrive in Phase 5
+- [x] Landing page (`/`): cold-visitor friendly, clear value proposition, primary CTA to analyzer, mocked social proof labeled mocked, 5-question FAQ
 - [x] Workload input form supports **multiple workload lines** (add/remove/duplicate lines)
 - [x] Supports **at least 6 providers**: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and ≥1 hosted open-weight provider (Meta Llama via Together AI)
 - [x] Each provider includes **flagship**, **mid-tier**, and **smallest** model (18 verified models total)
@@ -26,16 +26,16 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [x] Review & edit extracted workload fields **before** cost calculation
 - [x] Clearly badge/mark which values were **inferred** by AI vs. stated by user
 - [x] Clear fallback message and usable manual form when AI fails, times out, or is disabled
-- [ ] Results dashboard displays:
-  - [ ] Big, clear headline numbers: current monthly spend, optimized monthly spend, monthly savings, annual savings
-  - [ ] Per-line breakdown: current model & cost → recommended change → savings + 1-sentence reason
-  - [ ] Comparison of top 3 model options per line (price, quality tier, trade-off)
-  - [ ] Chart showing savings contribution by lever (downgrade, caching, batch, routing; committed capacity clearly distinguished)
-  - [ ] Conditional banner for **savings > $1,000/month**: prominently surface Meterline call/capacity CTA
-  - [ ] Conditional state for **savings < $50/month** or already efficient: honest message (no invented savings) + "tell me when prices drop for my stack" signup
+- [x] Results dashboard displays:
+  - [x] Big, clear headline numbers: current monthly spend, optimized monthly spend, monthly savings, annual savings
+  - [x] Per-line breakdown: current model & cost → recommended change → savings + 1-sentence reason
+  - [x] Comparison of top 3 model options per line (price, quality tier, trade-off)
+  - [x] Chart showing savings contribution by lever (downgrade, caching, batch, routing; committed capacity clearly distinguished)
+  - [x] Conditional banner for **savings > $1,000/month**: prominently surface Meterline call/capacity CTA
+  - [x] Conditional state for **savings < $50/month** or already efficient: honest message (no invented savings) + "tell me when prices drop for my stack" signup (signup form wires to `/api/alerts` in Phase 6)
 - [ ] Shareable report page (`/report/[slug]`): clean public view, copy-link / share controls
-- [~] Built without website builders or prebuilt dashboard templates (custom UI with Tailwind v4 + shadcn/ui conventions + Lucide foundation ready)
-- [~] Responsive mobile + desktop layouts (header, footer, page shell verified)
+- [x] Built without website builders or prebuilt dashboard templates (custom UI with Tailwind v4 + shadcn/ui conventions + Lucide + Recharts)
+- [x] Responsive mobile + desktop layouts
 - [ ] Lighthouse mobile scores on deployed URL:
   - [ ] Performance ≥ 85
   - [ ] Accessibility ≥ 90
@@ -120,7 +120,7 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done
 - [ ] `GTM.md` (300–700 words: exact target persona + stage, trigger moment, specific communities/newsletters/Discords/X lists, concrete 0-budget first 100 users in 30 days, Meterline-only channel, week-1 success metrics)
 - [ ] `UNIT_ECONOMICS.md` (300–700 words: LTV with margin & contract size assumptions, CAC per channel, conversion funnel report → call → customer, math for $1M ARR in 18 months)
 - [ ] `CUSTOMER_CONVERSATIONS.md` (3 **REAL** interviews, 150–300 words each: name/initials, role, stage, monthly LLM spend, 3+ direct quotes, most surprising finding, product change triggered)
-- [ ] `LANDING_COPY.md` (hero headline ≤10 words, subheadline ≤25 words, primary CTA, social proof labeled as mocked, 5 real FAQs incl. "Is my data stored?" and "How accurate is this?")
+- [x] `LANDING_COPY.md` (hero headline ≤10 words, subheadline ≤25 words, primary CTA, social proof labeled as mocked, 5 real FAQs incl. "Is my data stored?" and "How accurate is this?")
 - [ ] `METRICS.md` (200–500 words: North Star metric + why, 3 input metrics, what to instrument first, pivot threshold; NOT DAU)
 
 ## 9. Bonus Features (Only AFTER MVP works end to end)
