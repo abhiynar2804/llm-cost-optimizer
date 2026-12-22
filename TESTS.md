@@ -1,7 +1,7 @@
 # Automated Tests — TokenTrim (Meterline LLM Cost Optimizer)
 
 Automated testing uses **Vitest** (`npm run test`).  
-Current suite: **24 tests across 3 test files** (exceeds the assignment minimum of 8 tests: ≥5 cost-engine incl. non-double-counting proof + ≥2 AI intake validation tests).
+Current suite: **26 tests across 3 test files** (exceeds the assignment minimum of 8 tests: ≥5 cost-engine incl. non-double-counting proof + ≥2 AI intake validation tests).
 
 ---
 
@@ -25,7 +25,7 @@ npx vitest run tests/validation
 
 ## Test Inventory
 
-### 1. Cost Engine — `tests/cost-engine/cost-engine.test.ts` (13 tests)
+### 1. Cost Engine — `tests/cost-engine/cost-engine.test.ts` (15 tests)
 
 All monetary assertions use **hand-calculated expected values** against either verified catalog rates (`2026-12-21`) or a controlled synthetic catalog — never repeating implementation formulas.
 
@@ -44,6 +44,8 @@ All monetary assertions use **hand-calculated expected values** against either v
 | 11 | `aggregates multiple workload lines cleanly and respects DeepSeek/Together AI limitations` | Multi-line totals, DeepSeek `null` Batch API (`$0`), Together AI `null` cache/batch, top-3 alternatives cap. |
 | 12 | `throws UnsupportedModelError for unknown or retired model IDs` | Confirms retired `google:gemini-3-pro-preview` is rejected explicitly instead of silently substituted. |
 | 13 | `handles zero requests and zero cache/batch percentages cleanly without NaN` | Zero-traffic edge case returns `$0`, `0%`, `isEfficient: true`, and no `NaN`. |
+| 14 | `disables caching when prefix tokens fall below provider minimum or threshold is null` | Proves 240-token prefix (`< 1,024` min) and `null` threshold produce `$0` caching savings. |
+| 15 | `ranks tied base-cost models by complete supported post-cache/post-batch cost (Haiku 5.5 vs GPT-6 Luna)` | Proves Step 1 selects `claude-haiku-5-5` (`$29.95`) over `gpt-6-luna` (`$34.90`) and matches `topAlternatives[0]`. |
 
 ### 2. AI Intake Validation & Abuse Protection — `tests/validation/ai-intake.test.ts` (10 tests)
 
@@ -64,7 +66,7 @@ All monetary assertions use **hand-calculated expected values** against either v
 
 | # | Test Name | What It Covers |
 | :---: | :--- | :--- |
-| 1 | `reproduces exact hand-calculated results for both workloads and combined totals` | Locks exact independently hand-calculated figures for the 2-workload smoke test (`Support Bot` + `Nightly Tagging`: `$1,808.00 → $20.37`, savings `$1,787.63/mo`, `$21,451.56/yr`), zero double-counting reconciliation, and Haiku 5.5 vs. GPT-6 Luna post-batch/cache ranking in `topAlternatives`. |
+| 1 | `reproduces exact hand-calculated results for both workloads and combined totals` | Locks exact independently hand-calculated figures for the 2-workload smoke test (`Support Bot` + `Nightly Tagging`: `$1,808.00 → $20.51`, savings `$1,787.49/mo`, `$21,449.88/yr`), Ministral 8B winning WL2 (`$8.32` vs `$9.00` due to 64-token vs 1024-token cache min), zero double-counting reconciliation, and `topAlternatives[0]` matching `recommendedModelId`. |
 
 ---
 

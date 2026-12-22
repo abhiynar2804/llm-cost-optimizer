@@ -52,6 +52,8 @@ export interface ModelPricing {
   cacheReadPer1M: number | null;
   /** USD per 1M cache write tokens, or null if no separate write fee or unsupported */
   cacheWritePer1M: number | null;
+  /** Minimum repeated prefix tokens per request required to activate caching, or null if unavailable/unsupported */
+  minCachePrefixTokens: number | null;
   /** Optional long-context pricing tier (e.g. >100k, >200k, >272k input tokens) */
   longContextTier: LongContextTier | null;
   /** Fractional discount on 24h async batch traffic (e.g. 0.50 = 50% off), or null if unsupported/unverified */

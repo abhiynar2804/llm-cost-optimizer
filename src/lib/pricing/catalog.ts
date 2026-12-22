@@ -42,6 +42,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 40.0,
     cacheReadPer1M: 0.4,
     cacheWritePer1M: 10.0, // 30m cache write TTL (12h is $20.00/1M)
+    minCachePrefixTokens: 1024,
     longContextTier: {
       thresholdInputTokens: 272_000,
       inputPer1M: 16.0,
@@ -77,6 +78,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 10.0,
     cacheReadPer1M: 0.1,
     cacheWritePer1M: 2.5,
+    minCachePrefixTokens: 1024,
     longContextTier: {
       thresholdInputTokens: 272_000,
       inputPer1M: 4.0,
@@ -112,6 +114,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 0.5,
     cacheReadPer1M: 0.01,
     cacheWritePer1M: 0.125,
+    minCachePrefixTokens: 1024,
     longContextTier: {
       thresholdInputTokens: 272_000,
       inputPer1M: 0.2,
@@ -149,6 +152,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 20.0,
     cacheReadPer1M: 0.2,
     cacheWritePer1M: 5.0, // 5m TTL write (1.25x); 1h TTL is 2x ($8.00/1M)
+    minCachePrefixTokens: 1024,
     longContextTier: null,
     batchDiscountPct: 0.5,
     batchStacksWithCaching: true,
@@ -178,6 +182,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 10.0,
     cacheReadPer1M: 0.1,
     cacheWritePer1M: 2.5,
+    minCachePrefixTokens: 1024,
     longContextTier: null,
     batchDiscountPct: 0.5,
     batchStacksWithCaching: true,
@@ -207,6 +212,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 0.5,
     cacheReadPer1M: 0.01,
     cacheWritePer1M: 0.125,
+    minCachePrefixTokens: 1024,
     longContextTier: {
       thresholdInputTokens: 100_000,
       inputPer1M: 0.5,
@@ -244,6 +250,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 12.0,
     cacheReadPer1M: 0.2,
     cacheWritePer1M: 2.0, // Standard input rate + separate hourly storage fee
+    minCachePrefixTokens: 2048,
     longContextTier: {
       thresholdInputTokens: 200_000,
       inputPer1M: 4.0,
@@ -279,6 +286,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 3.75,
     cacheReadPer1M: 0.075,
     cacheWritePer1M: 0.75,
+    minCachePrefixTokens: 1024,
     longContextTier: null,
     batchDiscountPct: 0.5,
     batchStacksWithCaching: false,
@@ -308,6 +316,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 2.5,
     cacheReadPer1M: 0.03,
     cacheWritePer1M: 0.3,
+    minCachePrefixTokens: 1024,
     longContextTier: null,
     batchDiscountPct: 0.5,
     batchStacksWithCaching: false,
@@ -339,6 +348,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 2.1,
     cacheReadPer1M: 0.07,
     cacheWritePer1M: null, // No separate write surcharge documented
+    minCachePrefixTokens: 64,
     longContextTier: null,
     batchDiscountPct: 0.5,
     batchStacksWithCaching: false,
@@ -368,6 +378,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 0.6,
     cacheReadPer1M: 0.015,
     cacheWritePer1M: null,
+    minCachePrefixTokens: 64,
     longContextTier: null,
     batchDiscountPct: 0.5,
     batchStacksWithCaching: false,
@@ -397,6 +408,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 0.15,
     cacheReadPer1M: 0.015,
     cacheWritePer1M: null,
+    minCachePrefixTokens: 64,
     longContextTier: null,
     batchDiscountPct: 0.5,
     batchStacksWithCaching: false,
@@ -430,6 +442,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 3.96, // Peak output rate (Off-peak: $1.98)
     cacheReadPer1M: 0.044, // Peak cache-hit rate (Off-peak: $0.022)
     cacheWritePer1M: null, // Automatic prefix cache, no separate write fee
+    minCachePrefixTokens: 64,
     longContextTier: null,
     batchDiscountPct: null, // No async Batch API product tier
     batchStacksWithCaching: false,
@@ -459,6 +472,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 1.2, // Peak output rate (Off-peak: $0.60)
     cacheReadPer1M: 0.006, // Peak cache-hit rate (Off-peak: $0.003)
     cacheWritePer1M: null,
+    minCachePrefixTokens: 64,
     longContextTier: null,
     batchDiscountPct: null,
     batchStacksWithCaching: false,
@@ -488,6 +502,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 1.2,
     cacheReadPer1M: 0.006,
     cacheWritePer1M: null,
+    minCachePrefixTokens: 64,
     longContextTier: null,
     batchDiscountPct: null,
     batchStacksWithCaching: false,
@@ -519,6 +534,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 0.85,
     cacheReadPer1M: null, // Best-effort serverless cache; no guaranteed cached rate verified per SKU
     cacheWritePer1M: null,
+    minCachePrefixTokens: null,
     longContextTier: null,
     batchDiscountPct: null, // Together's 50% batch discount applies to selected SKUs, not verified for Llama chat
     batchStacksWithCaching: false,
@@ -548,6 +564,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 0.59,
     cacheReadPer1M: null,
     cacheWritePer1M: null,
+    minCachePrefixTokens: null,
     longContextTier: null,
     batchDiscountPct: null,
     batchStacksWithCaching: false,
@@ -577,6 +594,7 @@ export const MODEL_PRICING_CATALOG: ModelPricing[] = [
     outputPer1M: 0.18,
     cacheReadPer1M: null,
     cacheWritePer1M: null,
+    minCachePrefixTokens: null,
     longContextTier: null,
     batchDiscountPct: null,
     batchStacksWithCaching: false,
