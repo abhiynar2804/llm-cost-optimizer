@@ -1,14 +1,17 @@
 "use client";
 
 import { useMemo } from "react";
-import { Calculator, FileText, Plus, RotateCcw } from "lucide-react";
+import { ArrowDown, Calculator, FileText, Plus, RotateCcw } from "lucide-react";
 import { LIMITS } from "@/config/app";
 import { usePersistedWorkloads } from "@/hooks/use-persisted-workloads";
+import { analyzeWorkloads } from "@/lib/cost-engine";
 import { createSampleWorkloadStack } from "@/lib/pricing/defaults";
 import { workloadListSchema } from "@/lib/validation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ResultsDashboard } from "@/components/dashboard/results-dashboard";
+import { formatUsdExact } from "@/components/dashboard/format";
 import { PlainEnglishIntake } from "./plain-english-intake";
 import { WorkloadLineCard } from "./workload-line-card";
 
@@ -46,6 +49,14 @@ export function AnalyzerWorkspace() {
       0
     );
     const validation = workloadListSchema.safeParse(workloads);
+    let analysis = null;
+    if (validation.success) {
+      try {
+        analysis = analyzeWorkloads(validation.data);
+      } catch {
+        analysis = null;
+      }
+    }
 
     return {
       totalRequests,
@@ -55,6 +66,7 @@ export function AnalyzerWorkspace() {
       firstError: validation.success
         ? null
         : validation.error.issues[0]?.message ?? "Check your workload inputs.",
+      analysis,
     };
   }, [workloads]);
 
@@ -147,7 +159,7 @@ export function AnalyzerWorkspace() {
         </div>
       </section>
 
-      {/* Honest Volume Summary Bar (Cost engine attaches in Phase 4) */}
+      {/* Live Cost Summary Bar + Jump to Results */}
       <Card className="border-primary/25 bg-accent/40">
         <CardContent className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
           <div className="space-y-1">
@@ -173,16 +185,31 @@ export function AnalyzerWorkspace() {
             ) : null}
           </div>
 
-          <div className="text-left sm:text-right">
-            <p className="text-xs font-medium text-foreground">
-              Cost engine ready next
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Verified pricing &amp; deterministic savings connect in Phase 4.
-            </p>
-          </div>
+          {summary.analysis ? (
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="text-left sm:text-right">
+                <p className="text-xs text-muted-foreground">
+                  Estimated monthly savings
+                </p>
+                <p className="text-lg font-bold text-emerald-800 tabular-nums">
+                  {formatUsdExact(summary.analysis.monthlySavingsUsd)} / mo
+                </p>
+              </div>
+              <Button asChild size="sm">
+                <a href="#results-dashboard">
+                  View full report
+                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </Button>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
+
+      {/* Results Dashboard (deterministic live calculation, no email wall) */}
+      {summary.analysis ? (
+        <ResultsDashboard analysis={summary.analysis} />
+      ) : null}
     </div>
   );
 }
