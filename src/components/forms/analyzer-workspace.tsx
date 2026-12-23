@@ -208,7 +208,7 @@ export function AnalyzerWorkspace() {
 
       {/* Results Dashboard (deterministic live calculation, no email wall) */}
       {summary.analysis ? (
-        <ResultsDashboard analysis={summary.analysis} />
+        <ResultsDashboard analysis={summary.analysis} workloads={workloads} />
       ) : null}
     </div>
   );

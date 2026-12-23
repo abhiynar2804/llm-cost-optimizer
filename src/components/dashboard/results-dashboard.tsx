@@ -1,5 +1,6 @@
-import type { CostAnalysisResult } from "@/types";
+import type { CostAnalysisResult, WorkloadLineInput } from "@/types";
 import { LeverContributionChart } from "@/components/charts/lever-contribution-chart";
+import { LeadCaptureCard } from "@/components/forms/lead-capture-card";
 import { AssumptionsDisclosure } from "./assumptions-disclosure";
 import { PerLineBreakdown } from "./per-line-breakdown";
 import { SavingsHero } from "./savings-hero";
@@ -7,9 +8,17 @@ import { ThresholdBanner } from "./threshold-banner";
 
 interface ResultsDashboardProps {
   analysis: CostAnalysisResult;
+  /** Provided on /analyzer so users can save & share after viewing results. */
+  workloads?: WorkloadLineInput[];
+  /** Provided on /report/[slug] public pages. */
+  reportSlug?: string;
 }
 
-export function ResultsDashboard({ analysis }: ResultsDashboardProps) {
+export function ResultsDashboard({
+  analysis,
+  workloads,
+  reportSlug,
+}: ResultsDashboardProps) {
   return (
     <section
       id="results-dashboard"
@@ -33,7 +42,7 @@ export function ResultsDashboard({ analysis }: ResultsDashboardProps) {
 
       <SavingsHero analysis={analysis} />
 
-      <ThresholdBanner analysis={analysis} />
+      <ThresholdBanner analysis={analysis} reportSlug={reportSlug} />
 
       <LeverContributionChart levers={analysis.leverTotals} />
 
@@ -51,6 +60,15 @@ export function ResultsDashboard({ analysis }: ResultsDashboardProps) {
       </div>
 
       <AssumptionsDisclosure analysis={analysis} />
+
+      {workloads && !reportSlug ? (
+        <LeadCaptureCard
+          workloads={workloads}
+          annualSavingsUsd={analysis.annualSavingsUsd}
+          qualifiesForMeterlineCall={analysis.qualifiesForMeterlineCall}
+          isEfficient={analysis.isEfficient}
+        />
+      ) : null}
     </section>
   );
 }

@@ -18,6 +18,7 @@ export const CONSERVATIVE_INTAKE_RESERVATION_MICRO_USD = Math.round(
 
 let cachedRedis: Redis | null | undefined;
 let cachedIntakeRatelimit: Ratelimit | null | undefined;
+let cachedLeadRatelimit: Ratelimit | null | undefined;
 let warnedMissingRedis = false;
 
 // Process-local fallback stores (used ONLY when Upstash env vars are absent in local dev).
@@ -123,6 +124,61 @@ export async function checkIntakeRateLimit(ip: string): Promise<RateLimitResult>
   const windowMs = 10 * 60 * 1000;
   const maxRequests = 10;
   const key = `intake:${ip}`;
+  const recent = (memoryRateMap.get(key) ?? []).filter(
+    (ts) => now - ts < windowMs
+  );
+
+  if (recent.length >= maxRequests) {
+    const oldest = recent[0] ?? now;
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, Math.ceil((oldest + windowMs - now) / 1000)),
+    };
+  }
+
+  recent.push(now);
+  memoryRateMap.set(key, recent);
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+function getLeadRatelimit(): Ratelimit | null {
+  if (cachedLeadRatelimit !== undefined) {
+    return cachedLeadRatelimit;
+  }
+  const redis = getRedisClient();
+  if (!redis) {
+    cachedLeadRatelimit = null;
+    return null;
+  }
+  cachedLeadRatelimit = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(5, "10 m"),
+    analytics: false,
+    prefix: "tokentrim:ratelimit:lead",
+  });
+  return cachedLeadRatelimit;
+}
+
+export async function checkLeadRateLimit(ip: string): Promise<RateLimitResult> {
+  const limiter = getLeadRatelimit();
+  if (limiter) {
+    try {
+      const result = await limiter.limit(ip);
+      return {
+        allowed: result.success,
+        retryAfterSeconds: result.success
+          ? 0
+          : Math.max(1, Math.ceil((result.reset - Date.now()) / 1000)),
+      };
+    } catch (error) {
+      console.error("[TokenTrim] Upstash lead rate limit error:", error);
+    }
+  }
+
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  const maxRequests = 5;
+  const key = `lead:${ip}`;
   const recent = (memoryRateMap.get(key) ?? []).filter(
     (ts) => now - ts < windowMs
   );
