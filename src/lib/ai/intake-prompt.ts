@@ -57,8 +57,6 @@ export const INTAKE_RESPONSE_JSON_SCHEMA = {
   properties: {
     workloads: {
       type: "array",
-      minItems: 1,
-      maxItems: 15,
       items: {
         type: "object",
         properties: {
