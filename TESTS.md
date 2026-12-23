@@ -1,7 +1,7 @@
 # Automated Tests — TokenTrim (Meterline LLM Cost Optimizer)
 
 Automated testing uses **Vitest** (`npm run test`).  
-Current suite: **26 tests across 3 test files** (exceeds the assignment minimum of 8 tests: ≥5 cost-engine incl. non-double-counting proof + ≥2 AI intake validation tests).
+Current suite: **27 tests across 4 test files** (exceeds the assignment minimum of 8 tests: ≥5 cost-engine incl. non-double-counting proof + ≥2 AI intake validation tests).
 
 ---
 
@@ -72,3 +72,6 @@ All monetary assertions use **hand-calculated expected values** against either v
 
 ## Integration Tests Planned (Phase 6)
 - Public report serializer PII-stripping test (`email`, `companyName`, `role`, `monthlySpendBand` absent from `PublicReportDto`).
+### 4. Privacy: `tests/privacy/public-report.test.ts` (1 test)
+
+Checks that the public report query never selects leads and that email and company name are absent from the result.
