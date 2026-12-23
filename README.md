@@ -1,11 +1,9 @@
 # TokenTrim — LLM Cost Optimizer (for Meterline)
 
-**TokenTrim** is a free, zero-login web application that helps engineering leaders, founders, and developers audit their monthly LLM API spend in under two minutes. It turns plain-English or structured workload descriptions into deterministic, double-count-free savings breakdowns across model downgrades, prompt caching, batch pricing, smart routing, and Meterline's committed-capacity discount — complete with shareable public reports.
+**TokenTrim** is a free, no-login web app that shows engineers and founders where their LLM API bill can be cut. It turns a plain-English or form-based workload into a cost breakdown across model downgrades, routing, prompt caching and batch pricing, with a shareable report.
 
-- **Live Deployment:** `[TBD — Vercel deployment URL]`
-- **Demo Video:** `[TBD — Demo video link]`
-
-> **Status:** Phase 5 complete (polished B2B SaaS landing page, `LANDING_COPY.md`, live Results Dashboard wired to the deterministic cost engine, Recharts lever contribution chart, per-line breakdown with expandable waterfall audit trace, top-3 alternatives comparison, and `>$1,000/mo` / `<$50/mo` conditional banners). Next: Phase 6 (lead capture, Resend emails, & shareable public reports).
+- **Live Deployment:** https://llm-cost-optimizer-teal-theta.vercel.app/
+- **Demo Video:** ADD_DEMO_VIDEO_LINK
 
 ---
 
@@ -34,13 +32,13 @@ TokenTrim answers one question honestly: **how much can you actually save withou
 | :--- | :--- |
 | Framework | Next.js 16 (App Router), React 19, TypeScript (`strict: true`) |
 | Styling & UI | Tailwind CSS v4, shadcn/ui conventions (Radix Slot + CVA), Lucide React |
-| Forms & Validation | Zod v4 (React Hook Form added in Phase 3) |
-| Charts | Recharts (added in Phase 5) |
+| Forms & Validation | Zod v4 |
+| Charts | Recharts |
 | Backend | Next.js Route Handlers (server-side business logic) |
 | Database & ORM | PostgreSQL (Neon), Prisma ORM v6 |
-| AI Integration | Google Gemini API (server-side only, structured JSON — Phase 3) |
-| Email | Resend (Phase 6) |
-| Rate Limiting & Spend Cap | Upstash Redis (Phase 3 / 6) |
+| AI Integration | Google Gemini API (server-side only, structured JSON) |
+| Email | Resend |
+| Rate Limiting & Spend Cap | Upstash Redis |
 | Testing | Vitest v5 |
 | CI/CD & Hosting | GitHub Actions, Vercel |
 
@@ -48,14 +46,13 @@ TokenTrim answers one question honestly: **how much can you actually save withou
 
 ## Screenshots
 
-> Screenshots will be captured from the live deployed application in Phase 7/8.
+![Landing page](public/images/landing.png)
 
-| Screen | Preview |
-| :--- | :--- |
-| Landing Page | `[Placeholder: public/images/landing.png]` |
-| Workload Input & AI Intake | `[Placeholder: public/images/analyzer-intake.png]` |
-| Results Dashboard & Chart | `[Placeholder: public/images/results-dashboard.png]` |
-| Shareable Public Report & OG Card | `[Placeholder: public/images/public-report.png]` |
+![Workload input and AI intake](public/images/analyzer.png)
+
+![Results dashboard](public/images/results.png)
+
+![Public report](public/images/report.png)
 
 ---
 
@@ -91,7 +88,7 @@ Visitor (no login)
                                                       (PII stripped)
 ```
 
-Full diagrams and scaling notes will live in `ARCHITECTURE.md` (Phase 8).
+See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the diagram and scaling notes.
 
 ---
 
@@ -110,7 +107,7 @@ llm-cost-optimizer/
 │   ├── types/                # Shared TypeScript interfaces
 │   ├── hooks/                # Reusable React hooks
 │   └── config/               # App constants & configuration
-├── tests/                    # cost-engine/, validation/, integration/
+├── tests/                    # cost-engine/, validation/, privacy/
 ├── .github/workflows/ci.yml  # ESLint, type-check, and Vitest CI pipeline
 ├── .env.example              # Environment variable template (no real secrets)
 ├── README.md                 # This file
@@ -137,10 +134,8 @@ llm-cost-optimizer/
 
 ## Quick Start (Local Installation)
 
-> *Note: Application scaffold (`package.json`, `prisma/schema.prisma`, UI foundation, shared types, and Zod schemas) is set up in Phase 2. Feature routes arrive in Phases 3–6.*
-
 ```bash
-git clone https://github.com/<your-username>/llm-cost-optimizer.git
+git clone https://github.com/abhiynar2804/llm-cost-optimizer.git
 cd llm-cost-optimizer
 npm install
 cp .env.example .env
@@ -264,14 +259,15 @@ See [`plan/API_DESIGN.md`](./plan/API_DESIGN.md) for full request/response schem
    - *Why:* Natural-language intake removes the hardest UX friction (guessing token counts), while Flash-tier pricing keeps cost well under the $5/day cap and keeps latency low. Requiring user review prevents silent extraction errors from poisoning the report.
    - *Trade-off:* Adds one extra click before seeing numbers, mitigated by fast one-click editing and a "Load sample stack" shortcut.
 5. **Upstash Redis Atomic Spend Guard over DB-only Rate Limiting**
-   - *Why:* Serverless functions share no in-memory state; an atomic Redis counter enforces both per-IP rate limits and the global $5/day LLM budget reliably with sub-10ms overhead before any Gemini token is spent.
+   - *Why:* Serverless functions share no in-memory state; an atomic Redis counter enforces both per-IP rate limits and the global $5/day LLM budget reliably before any Gemini token is spent.
    - *Trade-off:* Introduces one extra managed service dependency, mitigated by graceful degradation and documented setup.
 
 ---
 
 ## Known Limitations
 
-- Initial planning phase — application code, verified pricing data, and CI are not yet built.
+- Report emails need a verified sending domain in Resend to reach addresses other than the account owner.
+- Product analytics are not instrumented yet.
 - Pricing data represents a dated snapshot (`PRICING_SOURCES.md`), not live API polling.
 - Routing splits are task-type heuristics rather than measured traces from the user's actual production prompts.
 - Prompt caching assumes a simplified amortized hit-rate model rather than per-minute request burst simulation.
