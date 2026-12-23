@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { APP_CONFIG } from "@/config/app";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { getCanonicalAppUrl } from "@/lib/db/slug";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,12 +18,16 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const title = `${APP_CONFIG.name} — LLM Cost Optimizer by ${APP_CONFIG.parentBrand}`;
+const description =
+  "Find cheaper models, caching and batch savings for your LLM API bill. Free, no login.";
+
 export const metadata: Metadata = {
-  title: {
-    default: `${APP_CONFIG.name} — LLM Cost Optimizer by ${APP_CONFIG.parentBrand}`,
-    template: `%s | ${APP_CONFIG.name}`,
-  },
-  description: APP_CONFIG.description,
+  metadataBase: new URL(getCanonicalAppUrl()),
+  title: { default: title, template: `%s | ${APP_CONFIG.name}` },
+  description,
+  openGraph: { title, description, siteName: APP_CONFIG.name, type: "website" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function RootLayout({

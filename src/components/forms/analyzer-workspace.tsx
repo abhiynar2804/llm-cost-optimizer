@@ -10,10 +10,18 @@ import { workloadListSchema } from "@/lib/validation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ResultsDashboard } from "@/components/dashboard/results-dashboard";
+import dynamic from "next/dynamic";
 import { formatUsdExact } from "@/components/dashboard/format";
 import { PlainEnglishIntake } from "./plain-english-intake";
 import { WorkloadLineCard } from "./workload-line-card";
+
+const ResultsDashboard = dynamic(
+  () =>
+    import("@/components/dashboard/results-dashboard").then(
+      (mod) => mod.ResultsDashboard
+    ),
+  { ssr: false, loading: () => <div className="min-h-screen" /> }
+);
 
 function formatCompact(value: number): string {
   return new Intl.NumberFormat("en-US", {
